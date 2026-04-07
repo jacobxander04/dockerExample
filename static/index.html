@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Tracking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .sample-numbers {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .sample-numbers strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .sample-numbers button {
+            background: #667eea;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-top: 5px;
+        }
+
+        .tracking-info {
+            display: none;
+        }
+
+        .tracking-info.show {
+            display: block;
+        }
+
+        .status-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tracking-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .timeline {
+            margin-top: 30px;
+        }
+
+        .timeline-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 35px;
+            width: 2px;
+            height: calc(100% + 15px);
+            background: #ddd;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-right: 20px;
+            margin-top: 3px;
+            flex-shrink: 0;
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px #ddd;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-status {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .timeline-location {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .timeline-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #c33;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Logistics Tracking</h1>
+        <p class="subtitle">Track your shipments in real-time</p>
+
+        <div class="search-section">
+            <input 
+                type="text" 
+                id="trackingInput" 
+                placeholder="Enter tracking number (e.g., TRK001234567)"
+                onkeypress="if(event.key === 'Enter') searchTracking()"
+            >
+            <button onclick="searchTracking()">Search</button>
+        </div>
+
+        <div class="sample-numbers">
+            <strong>Sample tracking numbers:</strong>
+            <button onclick="trackingNumber('TRK001234567')">TRK001234567</button>
+            <button onclick="trackingNumber('TRK009876543')">TRK009876543</button>
+            <button onclick="trackingNumber('TRK005555555')">TRK005555555</button>
+        </div>
+
+        <div class="loading" id="loading">Loading...</div>
+
+        <div class="error" id="error"></div>
+
+        <div class="tracking-info" id="trackingInfo">
+            <div class="status-header">
+                <div class="tracking-number" id="displayNumber"></div>
+                <span class="status-badge" id="status"></span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Origin</div>
+                    <div class="info-value" id="origin"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Destination</div>
+                    <div class="info-value" id="destination"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Current Location</div>
+                    <div class="info-value" id="current"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Estimated Delivery</div>
+                    <div class="info-value" id="delivery"></div>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-title">Shipment Timeline</div>
+                <div id="timeline"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function trackingNumber(number) {
+            document.getElementById('trackingInput').value = number;
+            searchTracking();
+        }
+
+        function searchTracking() {
+            const trackingNumber = document.getElementById('trackingInput').value.trim();
+            
+            if (!trackingNumber) {
+                showError('Please enter a tracking number');
+                return;
+            }
+
+            showLoading(true);
+            hideError();
+            document.getElementById('trackingInfo').classList.remove('show');
+
+            fetch(`/track/${trackingNumber}`)
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    
+                    if (data.success) {
+                        displayTracking(data);
+                    } else {
+                        showError(data.error || 'Tracking number not found');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showError('Error connecting to server: ' + error.message);
+                });
+        }
+
+        function displayTracking(data) {
+            const trackData = data.data;
+            
+            document.getElementById('displayNumber').textContent = data.tracking_number;
+            document.getElementById('status').textContent = trackData.status;
+            document.getElementById('origin').textContent = trackData.origin;
+            document.getElementById('destination').textContent = trackData.destination;
+            document.getElementById('current').textContent = trackData.current_location;
+            document.getElementById('delivery').textContent = formatDate(trackData.estimated_delivery);
+
+            // Build timeline
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+            
+            trackData.events.forEach(event => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-status">${event.status}</div>
+                        <div class="timeline-location">📍 ${event.location}</div>
+                        <div class="timeline-time">${formatDate(event.timestamp)}</div>
+                    </div>
+                `;
+                timeline.appendChild(item);
+            });
+
+            document.getElementById('trackingInfo').classList.add('show');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function hideError() {
+            document.getElementById('error').classList.remove('show');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        // Focus on input on page load
+        window.addEventListener('load', () => {
+            document.getElementById('trackingInput').focus();
+        });
+    </script>
+</body>
+</html>

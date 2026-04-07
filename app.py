@@ -1,9 +1,9 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 import os
 from datetime import datetime, timedelta
 import random
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='static', static_url_path='')
 
 # Mock tracking database
 TRACKING_DATA = {
@@ -48,7 +48,12 @@ TRACKING_DATA = {
 }
 
 @app.route('/')
-def hello():
+def index():
+    """Serve the frontend HTML"""
+    return send_from_directory('static', 'index.html')
+
+@app.route('/api')
+def api_info():
     return jsonify({
         "message": "Logistics Tracking API",
         "version": "1.0",
